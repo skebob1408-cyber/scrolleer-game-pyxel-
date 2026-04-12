@@ -1,0 +1,11 @@
+class Bullet:
+
+    def __init__(self, x, y, img_page, u, v, w, h):
+        self.damage = 1
+        self.speed = 12
+        self.x = x
+        self.y = y
+        self.img_link = (img_page, u, v, w, h)
+
+    def update(self):
+        self.y -= self.speed
