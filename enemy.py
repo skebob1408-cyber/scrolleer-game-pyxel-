@@ -3,12 +3,12 @@ import pyxel
 
 class Enemy:
 
-    def __init__(self, img_page, u, v, w, h):
+    def __init__(self, img_page, u, v, w, h, health):
         self.speed = 4
-        self.health = 5
+        self.health = 4
         self.y = pyxel.rndi(0, 80)
         self.x = pyxel.rndi(0, 160)
-        self.img_link = (img_page, u, v, w, h)
+        self.img_link = (img_page, u, v, w, h, health)
         self.w = 16
         self.h = 16
 
