@@ -3,7 +3,7 @@ import pyxel
 
 class Player:
 
-    def __init__(self, img_page, u, v, w, h):
+    def __init__(self, img_page, u, v, w, h, health):
         self.health = 3
         self.speed = 4
         self.y = 180

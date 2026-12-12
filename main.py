@@ -1,12 +1,10 @@
 import pyxel
 
-
 import ztarz
 from player import Player
 from bullet import Bullet
 from enemy import Enemy
 from my_function import collision  # импорты + переменные и не 1 масив
-
 
 HEIGHT = 180
 WIDTH = 240
@@ -23,8 +21,10 @@ BTN_PLAY = (60, 80, 60, 16, "PLAY")      # (x, y, ширина, высота, т
 BTN_AUTHOR = (60, 105, 60, 16, "AUTHOR")
 BTN_EXIT = (60, 130, 60, 16, "EXIT")
 
+player = Player(1, 0, 0, 15, 15, 3)  # приравниваем для удобства и ещё для чегото
+player.w = player.img_link[3]
+player.h = player.img_link[4]
 
-player = Player(1, 0, 0, 15, 15)  # приравниваем для удобства и ещё для чегото
 stars = ztarz.Stars
 delete = []
 cargo200 = []
@@ -36,8 +36,20 @@ app = []
 pyxel.mouse(True)
 for s in range(50):
     starry_sky.append(stars())
-for уу in range(4):
+for s in range(4):
     enemies.append(Enemy(0, 0, 0, 16, 16, 4, 4))
+
+
+def reset_game():
+    global player, enemies, bullets, enemy_bullets
+    player = Player(1, 0, 0, 15, 15, 3)
+    player.w = player.img_link[3]
+    player.h = player.img_link[4]
+    bullets.clear()
+    enemy_bullets.clear()
+    enemies.clear()
+    for s in range(5):
+        enemies.append(Enemy(0, 0, 0, 16, 16, 4, 4))
 
 
 #  Вспомогательные функции для кнопок
@@ -64,6 +76,7 @@ def update():  # движение + обновление + ии
     # Логика меню
     if scene == SCENE_MENU:
         if check_click(BTN_PLAY):
+            reset_game()
             scene = SCENE_GAME
         elif check_click(BTN_AUTHOR):
             scene = SCENE_AUTHOR
@@ -84,9 +97,9 @@ def update():  # движение + обновление + ии
 
     player.update()  # обновление объекта игрока
 
-    if pyxel.btn(pyxel.KEY_SPACE):  # если нажимали пробел -> создаем и добавляем в список объект пульки
+    if pyxel.btnp(pyxel.KEY_SPACE):  # если нажимали пробел -> создаем и добавляем в список объект пульки
 
-        bullets.append(Bullet(player.x, player.y, 3, 0, 0, 10, 10))
+        bullets.append(Bullet(player.x, player.y, 2, 0, 0, 10, 10))
 
     enemdel = -1  # кого удалить из врагов (индекс)
     bulldel = -1  # какую пульку удалить
@@ -131,11 +144,27 @@ def update():  # движение + обновление + ии
         e.update()
         if not e.is_dead and pyxel.frame_count % 60 == 0:
             eb = Bullet(e.x, e.y, 2, 0, 0, 10, 10)
-            eb.speed = -6
+            eb.speed = -10
             enemy_bullets.append(eb)
 
-    for eb in enemy_bullets:
-        eb.update()
+    eb_del = -1
+    for i in range(len(enemy_bullets)):
+        enemy_bullets[i].update()
+
+        if enemy_bullets[i].y > WIDTH:  # улетела за нижнюю границу экрана
+            eb_del = i
+        elif player.health > 0 and collision(enemy_bullets[i], player):  # попадание по игроку
+            print("Попадание в игрока!")
+            player.health -= 1
+            print("ХП игрока:", player.health)
+            eb_del = i
+
+            if player.health <= 0:
+                print("Игрок погиб!")
+                scene = SCENE_MENU
+
+    if eb_del != -1:
+        enemy_bullets.pop(eb_del)
 
 
 def draw():    # отрисовка всего
@@ -158,12 +187,23 @@ def draw():    # отрисовка всего
         pyxel.blt(star.x, star.y, *star.img_link, 0)
     pyxel.blt(player.x, player.y, *player.img_link, 0)
     for bullet in bullets:
-        pyxel.blt(bullet.x, bullet.y - 18, 2, 8, 8, 1, 2)
+        pyxel.blt(bullet.x, bullet.y - 18, *bullet.img_link, 0)
     for eb in enemy_bullets:
         pyxel.blt(eb.x, eb.y, *eb.img_link, 0)
     for o in range(len(enemies)):
         if len(enemies) != 0:
             pyxel.blt(enemies[o].x, enemies[o].y, *enemies[o].img_link, 0)
 
+    pyxel.text(5, 5, f"HP: {player.health}", 7)
+
 
 pyxel.run(update, draw)
+#        eb_del = -1
+#            for i in range(len(enemy_bullets)):
+#               enemy_bullets[i].update()
+#                        if enemy_bullets[i].y > WIDTH:  # улетела за нижнюю границу
+#
+#         elif collision(enemy_bullets[i], player):  # попадание
+#             print("Попадание в игрока")
+#             player.health -= 1
+#             eb_del = i
